@@ -6,6 +6,7 @@ export function SearchField() {
     <label class="flex min-h-11 items-center gap-2 rounded-xl px-3 text-muted focus-within:bg-tint">
       <Search size={18} aria-hidden="true" />
       <input
+        id="search"
         type="search"
         aria-label="Search applications"
         placeholder="Search"

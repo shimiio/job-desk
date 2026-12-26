@@ -1,13 +1,11 @@
-import { createSignal, For, Show } from 'solid-js'
+import { For } from 'solid-js'
+import { DataSettings } from '../components/DataSettings'
 import { bookmarklet } from '../lib/bookmarklet'
-import { demoApplications } from '../lib/demo'
+import { setHelpOpen } from '../lib/hotkeys'
 import { changeSettings, settings } from '../lib/settings'
-import { replaceAll } from '../lib/store'
 import { WORK_FORMATS, type WorkFormat } from '../lib/types'
 
 export function SettingsPage() {
-  const [confirming, setConfirming] = createSignal<'demo' | 'empty'>()
-
   return (
     <div class="max-w-xl">
       <h1 class="text-3xl font-semibold">Settings</h1>
@@ -54,41 +52,21 @@ export function SettingsPage() {
         days
       </label>
 
+      <div class="mt-3">
+        <label class="label" for="mail-url">Mail link in the menu (empty hides it)</label>
+        <input id="mail-url" class="field" type="url" placeholder="https://" value={settings.mailUrl} onChange={(e) => changeSettings({ mailUrl: e.currentTarget.value.trim() })} />
+      </div>
+
       <h2 class="mt-8 mb-1 text-xl font-semibold">Browser button</h2>
       <p class="mb-4 text-muted">
         Drag this button to your bookmarks bar. Click it on a job posting, and Job Desk opens with the company, position and link filled in where the site provides them.
       </p>
       <a class="btn btn-primary cursor-grab" href={bookmarklet(location.origin)} onClick={(e) => e.preventDefault()}>Add to Job Desk</a>
 
-      <h2 class="mt-8 mb-3 text-xl font-semibold">Data</h2>
-      <Show
-        when={confirming()}
-        fallback={
-          <div class="flex flex-wrap gap-3">
-            <button type="button" class="btn" onClick={() => setConfirming('demo')}>Load demo data</button>
-            <button type="button" class="btn btn-danger" onClick={() => setConfirming('empty')}>Start empty</button>
-          </div>
-        }
-      >
-        {(choice) => (
-          <>
-            <p class="mb-3 font-medium">This deletes every application stored here and cannot be undone.</p>
-            <div class="flex flex-wrap gap-3">
-              <button
-                type="button"
-                class="btn btn-danger"
-                onClick={() => {
-                  void replaceAll(choice() === 'demo' ? demoApplications() : [])
-                  setConfirming(undefined)
-                }}
-              >
-                {choice() === 'demo' ? 'Replace with demo data' : 'Delete everything'}
-              </button>
-              <button type="button" class="btn" onClick={() => setConfirming(undefined)}>Cancel</button>
-            </div>
-          </>
-        )}
-      </Show>
+      <DataSettings />
+
+      <h2 class="mt-8 mb-3 text-xl font-semibold">Keyboard</h2>
+      <button type="button" class="btn" onClick={() => setHelpOpen(true)}>Show shortcuts <kbd>?</kbd></button>
     </div>
   )
 }

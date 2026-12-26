@@ -32,14 +32,7 @@ export function LookIcon(props: { look: Look; size?: number; x?: number; y?: num
   )
 }
 
-const TILE_HUES = [18, 65, 150, 205, 255, 300, 345]
-
-/** A letter on a color that always stays the same for the same name. No logos are fetched from outside. */
+/** A quiet anchor for the eye. One neutral tone, so that only statuses carry color. */
 export function Monogram(props: { name: string }) {
-  const hue = () => TILE_HUES[[...props.name.toLowerCase()].reduce((sum, char) => (sum * 31 + char.codePointAt(0)!) >>> 0, 7) % TILE_HUES.length]
-  return (
-    <span aria-hidden="true" class="tile" style={{ '--hue': hue() }}>
-      {[...props.name.trim()][0]?.toUpperCase() ?? '?'}
-    </span>
-  )
+  return <span aria-hidden="true" class="tile">{[...props.name.trim()][0]?.toUpperCase() ?? '?'}</span>
 }

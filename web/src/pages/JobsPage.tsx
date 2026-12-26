@@ -27,7 +27,7 @@ export function JobsPage() {
     const items = found()
       .filter(VIEWS[view()].match)
       .sort((a, b) => b.appliedOn.localeCompare(a.appliedOn) || b.createdAt.localeCompare(a.createdAt))
-    return [...Map.groupBy(items, monthOf)].map(([label, entries]) => ({ label, entries }))
+    return Map.groupBy(items, monthOf)
   })
 
   return (
@@ -55,16 +55,17 @@ export function JobsPage() {
         <SearchField />
       </div>
 
-      <For each={groups()} fallback={
+      {/* Iterates over labels, not group objects: rows then survive updates and keep keyboard focus. */}
+      <For each={[...groups().keys()]} fallback={
         <p class="px-3 pt-8 pb-4 text-muted">
           {state.items.length ? 'Nothing here right now.' : 'Add your first application in the line above.'}
         </p>
       }>
-        {(group) => (
-          <section aria-label={group.label}>
-            <h2 class="mt-5 mb-1 px-3 text-sm font-medium text-muted">{group.label}</h2>
+        {(label) => (
+          <section aria-label={label}>
+            <h2 class="mt-5 mb-1 px-3 text-sm font-medium text-muted">{label}</h2>
             <ul>
-              <For each={group.entries}>{(item) => <Row application={item} />}</For>
+              <For each={groups().get(label)}>{(item) => <Row application={item} />}</For>
             </ul>
           </section>
         )}
@@ -85,11 +86,11 @@ function Row(props: { application: Application }) {
   }
 
   return (
-    <li class="group relative flex items-center gap-3 rounded-2xl px-3 py-2 transition-colors hover:bg-tint">
+    <li class="group relative flex items-center gap-3 rounded-xl px-3 py-1.5 transition-colors hover:bg-tint">
       <Monogram name={item().company} />
       <div class="min-w-0 flex-1 leading-snug" title={item().appliedOn ? `Applied on ${formatDate(item().appliedOn)}` : undefined}>
         {/* The link covers the whole row; the status control sits above it. */}
-        <A href={`/applications/${item().id}`} class="font-semibold break-words outline-offset-4 after:absolute after:inset-0 after:rounded-2xl">{item().company}</A>
+        <A href={`/applications/${item().id}`} data-row={item().id} class="font-semibold break-words outline-offset-4 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-link">{item().company}</A>
         <p class="break-words text-muted">
           {item().position}
           <Show when={elsewhere()}><span class="text-sm max-sm:hidden"> · {elsewhere()}</span></Show>

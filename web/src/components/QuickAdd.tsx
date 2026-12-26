@@ -3,7 +3,6 @@ import CornerDownLeft from 'lucide-solid/icons/corner-down-left'
 import LinkIcon from 'lucide-solid/icons/link'
 import Plus from 'lucide-solid/icons/plus'
 import SlidersHorizontal from 'lucide-solid/icons/sliders-horizontal'
-import X from 'lucide-solid/icons/x'
 import { createMemo, createSignal, onMount, Show } from 'solid-js'
 import { formatDate } from '../lib/dates'
 import { newDraft } from '../lib/defaults'
@@ -38,7 +37,7 @@ export function QuickAdd() {
 
   const parsed = createMemo(() => {
     const result = parseQuickText(text())
-    return { ...result, url: result.url || link() }
+    return { ...result, url: result.url || link().trim() }
   })
   const draft = (): Draft => ({ ...newDraft(), ...parsed(), source: sourceFromUrl(parsed().url) })
 
@@ -61,8 +60,9 @@ export function QuickAdd() {
 
   function submit(event: SubmitEvent) {
     event.preventDefault()
-    if (parsed().company) add(draft())
-    else setHint('Type the company first, then a comma and the position.')
+    if (!parsed().company) setHint('Type the company first, then a comma and the position.')
+    else if (parsed().url && !isLink(parsed().url)) setHint('The link should start with http:// or https://')
+    else add(draft())
   }
 
   function paste(event: ClipboardEvent) {
@@ -77,20 +77,35 @@ export function QuickAdd() {
 
   return (
     <form onSubmit={submit} aria-label="Quick add">
-      <div class="flex items-center gap-1 rounded-2xl bg-tint pr-1.5 pl-4 focus-within:outline-2 focus-within:outline-link">
+      <div class="flex flex-wrap items-center gap-x-1 rounded-2xl bg-tint pr-1.5 pl-4 focus-within:outline-2 focus-within:outline-link sm:flex-nowrap">
         <Plus size={20} aria-hidden="true" class="shrink-0 text-muted" />
         <input
           ref={input}
+          id="quick-add"
           aria-label="Company, position"
           placeholder="Company, position"
           autocomplete="off"
-          class="min-h-14 min-w-0 flex-1 bg-transparent px-2 text-lg outline-none placeholder:text-muted"
+          class="min-h-14 min-w-0 flex-1 bg-transparent px-2 text-lg outline-none placeholder:text-muted max-sm:basis-[calc(100%-1.75rem)]"
           value={text()}
           onInput={(e) => {
             setText(e.currentTarget.value)
             setHint('')
           }}
           onPaste={paste}
+        />
+        <kbd class="max-sm:hidden" title="Press N to jump here">N</kbd>
+        <LinkIcon size={18} aria-hidden="true" class="shrink-0 text-muted sm:ml-2" />
+        <input
+          aria-label="Link"
+          placeholder="Link"
+          inputmode="url"
+          autocomplete="off"
+          class="min-h-12 min-w-0 flex-1 bg-transparent px-2 outline-none placeholder:text-muted sm:max-w-44"
+          value={link()}
+          onInput={(e) => {
+            setLink(e.currentTarget.value)
+            setHint('')
+          }}
         />
         <button type="button" class="icon-btn" aria-label="Add with details" title="Add with details" onClick={() => setDetailed(true)}>
           <SlidersHorizontal size={18} />
@@ -100,14 +115,7 @@ export function QuickAdd() {
         </button>
       </div>
 
-      <div class="mt-1.5 flex flex-wrap items-center gap-x-3 px-4 text-sm text-muted empty:hidden" aria-live="polite">
-        <Show when={link()}>
-          <span class="flex items-center gap-1.5">
-            <LinkIcon size={14} aria-hidden="true" />
-            {new URL(link()).hostname}
-            <button type="button" class="p-1.5 hover:text-ink" aria-label="Remove link" onClick={() => setLink('')}><X size={14} /></button>
-          </span>
-        </Show>
+      <div class="mt-1.5 px-4 text-sm text-muted empty:hidden" aria-live="polite">
         <Show when={hint()} fallback={
           <Show when={parsed().company}>
             <Show when={earlier()} fallback={<span>{preview()}</span>}>

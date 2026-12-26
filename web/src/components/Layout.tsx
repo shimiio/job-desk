@@ -1,18 +1,26 @@
-import { A, useLocation, type RouteSectionProps } from '@solidjs/router'
+import { A, useLocation, useNavigate, type RouteSectionProps } from '@solidjs/router'
 import Briefcase from 'lucide-solid/icons/briefcase'
 import ChartPie from 'lucide-solid/icons/chart-pie'
 import Columns3 from 'lucide-solid/icons/columns-3'
 import Compass from 'lucide-solid/icons/compass'
+import Mail from 'lucide-solid/icons/mail'
 import Settings from 'lucide-solid/icons/settings'
 import Undo2 from 'lucide-solid/icons/undo-2'
-import { For, Show } from 'solid-js'
+import { For, onCleanup, onMount, Show } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
+import { handleHotkey, helpOpen, setHelpOpen } from '../lib/hotkeys'
 import { settings } from '../lib/settings'
 import { error, find, scheduling, setError, setScheduling, state, undo, undoable } from '../lib/store'
+import { HotkeyHelp } from './HotkeyHelp'
+import { safeUrl } from '../lib/text'
 import { SchedulePrompt } from './SchedulePrompt'
 
 export function Layout(props: RouteSectionProps) {
   const location = useLocation()
+  const navigate = useNavigate()
+  const onKeyDown = (event: KeyboardEvent) => handleHotkey(event, location.pathname, navigate)
+  onMount(() => window.addEventListener('keydown', onKeyDown))
+  onCleanup(() => window.removeEventListener('keydown', onKeyDown))
   const links = () => [
     { href: '/', label: 'Jobs', icon: Briefcase },
     ...(settings.showBoard ? [{ href: '/board', label: 'Board', icon: Columns3 }] : []),
@@ -32,13 +40,13 @@ export function Layout(props: RouteSectionProps) {
         <i />
       </div>
       <div class="mx-auto flex min-h-dvh flex-col px-3 pb-8 sm:px-6" classList={{ [width()]: true }}>
-        <nav aria-label="Main" class="flex items-center justify-center gap-0.5 py-3 sm:gap-1 sm:py-5">
+        <nav aria-label="Main" class="flex items-center justify-center py-3 sm:gap-1 sm:py-5">
           <For each={links()}>
             {(link) => (
               <A
                 href={link.href}
                 end
-                class="flex min-h-11 items-center gap-2 rounded-full px-3 font-medium transition-colors sm:px-4"
+                class="flex min-h-11 items-center gap-2 rounded-full px-2.5 font-medium transition-colors sm:px-4"
                 activeClass="bg-glass text-ink"
                 inactiveClass="text-muted hover:text-ink"
               >
@@ -47,6 +55,13 @@ export function Layout(props: RouteSectionProps) {
               </A>
             )}
           </For>
+          <Show when={safeUrl(settings.mailUrl)}>
+            {(url) => (
+              <a href={url()} target="_blank" rel="noopener noreferrer" class="icon-btn rounded-full" title="Mail (M)" aria-label="Mail">
+                <Mail size={18} />
+              </a>
+            )}
+          </Show>
           <A href="/settings" class="icon-btn rounded-full" activeClass="bg-glass text-ink" title="Settings" aria-label="Settings">
             <Settings size={18} />
           </A>
@@ -78,6 +93,10 @@ export function Layout(props: RouteSectionProps) {
           )}
         </Show>
       </div>
+
+      <Show when={helpOpen()}>
+        <HotkeyHelp onClose={() => setHelpOpen(false)} />
+      </Show>
 
       <Show when={find(scheduling())} keyed>
         {(application) => <SchedulePrompt application={application} onClose={() => setScheduling('')} />}

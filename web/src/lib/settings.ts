@@ -10,17 +10,28 @@ export interface Settings {
   workFormat: WorkFormat
   /** After this many days without an answer an application counts as "No reply" */
   noReplyDays: number
+  /** Opened by the envelope in the menu; empty hides it */
+  mailUrl: string
 }
 
-const DEFAULTS: Settings = { showBoard: false, motion: true, location: 'Vienna, Austria', workFormat: 'On-site', noReplyDays: 30 }
+const DEFAULTS: Settings = { showBoard: false, motion: true, location: 'Vienna, Austria', workFormat: 'On-site', noReplyDays: 30, mailUrl: 'https://mail.google.com/' }
 const KEY = 'job-desk:settings'
+
+/** Keeps only known settings with usable values. */
+export function cleanSettings(value: Partial<Settings>): Settings {
+  return {
+    showBoard: typeof value.showBoard === 'boolean' ? value.showBoard : DEFAULTS.showBoard,
+    motion: typeof value.motion === 'boolean' ? value.motion : DEFAULTS.motion,
+    location: typeof value.location === 'string' ? value.location : DEFAULTS.location,
+    workFormat: WORK_FORMATS.find((format) => format === value.workFormat) ?? DEFAULTS.workFormat,
+    noReplyDays: Number(value.noReplyDays) >= 1 ? Number(value.noReplyDays) : DEFAULTS.noReplyDays,
+    mailUrl: typeof value.mailUrl === 'string' ? value.mailUrl : DEFAULTS.mailUrl,
+  }
+}
 
 function read(): Settings {
   try {
-    const saved = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } as Settings
-    if (!WORK_FORMATS.includes(saved.workFormat)) saved.workFormat = DEFAULTS.workFormat
-    if (!(saved.noReplyDays >= 1)) saved.noReplyDays = DEFAULTS.noReplyDays
-    return saved
+    return cleanSettings(JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {})
   } catch {
     return { ...DEFAULTS }
   }

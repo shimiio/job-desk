@@ -4,7 +4,7 @@
 @theme {
   --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --color-page: light-dark(#fbf9fb, #221d2b);
-  --color-glass: light-dark(rgb(255 255 255 / 0.76), rgb(34 29 43 / 0.82));
+  --color-glass: light-dark(rgb(255 255 255 / 0.84), rgb(34 29 43 / 0.88));
   /* A quiet fill on top of the glass */
   --color-tint: light-dark(rgb(96 76 128 / 0.07), rgb(255 255 255 / 0.07));
   --color-warm: light-dark(rgb(255 196 148 / 0.28), rgb(214 140 80 / 0.16));
@@ -91,9 +91,10 @@
     @apply inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted transition hover:bg-tint hover:text-ink;
   }
   .tile {
-    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-xl font-semibold;
-    background: light-dark(oklch(0.9 0.055 var(--hue)), oklch(0.38 0.06 var(--hue)));
-    color: light-dark(oklch(0.38 0.09 var(--hue)), oklch(0.92 0.05 var(--hue)));
+    @apply inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-tint font-semibold text-muted;
+  }
+  kbd {
+    @apply inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-line bg-raised px-1.5 font-sans text-sm text-muted;
   }
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-raised px-4 font-medium transition-colors hover:border-muted;

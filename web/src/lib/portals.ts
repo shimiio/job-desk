@@ -48,6 +48,11 @@ export function removePortal(id: string) {
   persist()
 }
 
+export function replacePortals(items: Portal[]) {
+  setPortals(items)
+  persist()
+}
+
 /** "at.indeed.com" and "www.indeed.com" are the same portal. */
 function site(url: string): string {
   try {
