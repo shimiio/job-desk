@@ -13,6 +13,14 @@ export const STATUS_LABEL: Record<Status, string> = {
 export const WORK_FORMATS = ['Remote', 'Hybrid', 'On-site'] as const
 export type WorkFormat = (typeof WORK_FORMATS)[number]
 
+export const LANGUAGES = ['de', 'en'] as const
+export type Language = (typeof LANGUAGES)[number]
+export const LANGUAGE_LABEL: Record<Language, string> = { de: 'German', en: 'English' }
+
+export const REQUIREMENTS = ['de', 'en', 'both'] as const
+export type Requirement = (typeof REQUIREMENTS)[number]
+export const REQUIREMENT_LABEL: Record<Requirement, string> = { ...LANGUAGE_LABEL, both: 'German and English' }
+
 export interface HistoryEvent {
   id: string
   /** ISO timestamp */
@@ -32,6 +40,10 @@ export interface Application {
   location: string
   workFormat: WorkFormat
   source: string
+  /** Language the application was written in */
+  sentIn: Language | ''
+  /** Languages the posting asks for */
+  requires: Requirement | ''
   status: Status
   /** Local calendar date, YYYY-MM-DD, or empty */
   appliedOn: string

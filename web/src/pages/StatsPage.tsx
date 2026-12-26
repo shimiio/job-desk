@@ -1,6 +1,7 @@
 import { A } from '@solidjs/router'
 import CalendarDays from 'lucide-solid/icons/calendar-days'
 import Compass from 'lucide-solid/icons/compass'
+import Languages from 'lucide-solid/icons/languages'
 import Route from 'lucide-solid/icons/route'
 import Timer from 'lucide-solid/icons/timer'
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js'
@@ -9,7 +10,7 @@ import { LookIcon, lookColor, lookOf, type Look } from '../components/Icon'
 import { addDays, formatDate, parseDateKey, today } from '../lib/dates'
 import { daysToReply, daysWaiting, formatDays, isWaiting } from '../lib/replies'
 import { state } from '../lib/store'
-import { STATUS_LABEL } from '../lib/types'
+import { LANGUAGE_LABEL, LANGUAGES, REQUIREMENT_LABEL, REQUIREMENTS, STATUS_LABEL, type Application } from '../lib/types'
 import { portalOf } from './PortalsPage'
 
 const sentItems = () => state.items.filter((item) => item.status !== 'saved' && item.appliedOn)
@@ -20,6 +21,7 @@ const TABS = [
   { label: 'Journey', icon: Route, view: Journey },
   { label: 'Waiting', icon: Timer, view: Waiting },
   { label: 'Portals', icon: Compass, view: Portals },
+  { label: 'Language', icon: Languages, view: LanguageStats },
 ]
 
 export function StatsPage() {
@@ -27,13 +29,13 @@ export function StatsPage() {
   return (
     <>
       <h1 class="sr-only">Stats</h1>
-      <div role="group" aria-label="Statistic" class="mb-6 grid grid-cols-4 gap-1 sm:flex">
+      <div role="group" aria-label="Statistic" class="mb-6 grid grid-cols-5 sm:flex sm:gap-1">
         <For each={TABS}>
           {(entry) => (
             <button
               type="button"
               aria-pressed={tab() === entry}
-              class="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-sm font-medium transition-colors sm:flex-row sm:gap-2 sm:px-3 sm:text-base"
+              class="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-[13px] font-medium transition-colors sm:flex-row sm:gap-2 sm:px-3 sm:text-base"
               classList={{ 'bg-tint text-ink': tab() === entry, 'text-muted hover:text-ink': tab() !== entry }}
               onClick={() => setTab(entry)}
             >
@@ -59,7 +61,7 @@ function Finding(props: { title: string; note: string }) {
   )
 }
 
-const WEEKS = 20
+const WEEKS = 26
 
 function Activity() {
   const [hovered, setHovered] = createSignal('')
@@ -256,13 +258,40 @@ function Portals() {
   )
 }
 
+/** Leaves out empty rows; what was never noted comes last. */
+function byLanguage<Key extends string>(keys: readonly Key[], labels: Record<Key, string>, read: (item: Application) => Key | '') {
+  return [...keys, '' as const]
+    .map((key) => {
+      const items = sentItems().filter((item) => read(item) === key)
+      return { label: key === '' ? 'Not noted' : labels[key], sent: items.length, answered: items.filter((item) => !isWaiting(item)).length }
+    })
+    .filter((row) => row.sent)
+}
+
+function LanguageStats() {
+  const sentIn = createMemo(() => byLanguage(LANGUAGES, LANGUAGE_LABEL, (item) => item.sentIn))
+  const requires = createMemo(() => byLanguage(REQUIREMENTS, REQUIREMENT_LABEL, (item) => item.requires))
+  const count = (label: string) => sentIn().find((row) => row.label === label)?.sent ?? 0
+  const bars = (rows: ReturnType<typeof sentIn>) =>
+    rows.map((row) => ({ label: row.label, value: row.answered, track: row.sent, max: sentItems().length, text: `${row.answered} of ${row.sent}` }))
+  return (
+    <>
+      <Finding title={`${count('German')} sent in German, ${count('English')} in English`} note="Darker part: answered in any way, including a rejection." />
+      <h3 class="mb-3 px-1 text-lg font-semibold">Sent in</h3>
+      <Bars rows={bars(sentIn())} />
+      <h3 class="mt-8 mb-3 px-1 text-lg font-semibold">Languages required</h3>
+      <Bars rows={bars(requires())} />
+    </>
+  )
+}
+
 function Bars(props: { rows: { label: string; value: number; track?: number; max: number; text: string }[] }) {
   const share = (value: number, max: number) => `${(value / Math.max(1, max)) * 100}%`
   return (
     <ul class="flex flex-col gap-3 px-1">
       <For each={props.rows}>
         {(row) => (
-          <li class="grid grid-cols-[6.5rem_minmax(0,1fr)_3.5rem] items-center gap-3">
+          <li class="grid grid-cols-[6.5rem_minmax(0,1fr)_4.25rem] items-center gap-3">
             <span class="break-words">{row.label}</span>
             <span class="relative h-5">
               <span class="absolute inset-y-0 left-0 rounded-r bg-heat-1" style={{ width: share(row.track ?? 0, row.max) }} />

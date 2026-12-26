@@ -42,6 +42,8 @@ export function demoApplications(): Application[] {
     location: '',
     workFormat: 'Remote',
     source: '',
+    sentIn: 'en',
+    requires: '',
     appliedOn: '',
     nextStep: '',
     nextStepOn: '',
@@ -52,9 +54,9 @@ export function demoApplications(): Application[] {
     ...data,
   })
 
-  const past = PAST.map(([company, position, sent, reply, source]) =>
+  const past = PAST.map(([company, position, sent, reply, source], index) =>
     make({
-      company, position, source, location: 'Vienna', workFormat: 'On-site', appliedOn: day(-sent),
+      company, position, source, sentIn: index % 3 ? 'de' : 'en', requires: index % 4 ? 'de' : 'both', location: 'Vienna', workFormat: 'On-site', appliedOn: day(-sent),
       status: reply === null ? 'applied' : 'rejected',
       events: [
         event(-sent, 'created', 'Added to Job Desk'),

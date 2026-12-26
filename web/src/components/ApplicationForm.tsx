@@ -2,9 +2,9 @@ import { createUniqueId, For, onMount, type JSX } from 'solid-js'
 import { createStore, unwrap } from 'solid-js/store'
 import { newDraft } from '../lib/defaults'
 import { state } from '../lib/store'
-import { STATUS_LABEL, STATUSES, WORK_FORMATS, type Draft } from '../lib/types'
+import { LANGUAGE_LABEL, LANGUAGES, REQUIREMENT_LABEL, REQUIREMENTS, STATUS_LABEL, STATUSES, WORK_FORMATS, type Draft } from '../lib/types'
 
-type TextKey = Exclude<keyof Draft, 'status' | 'workFormat'>
+type TextKey = Exclude<keyof Draft, 'status' | 'workFormat' | 'sentIn' | 'requires'>
 
 interface Props {
   title: string
@@ -73,6 +73,20 @@ export function ApplicationForm(props: Props) {
           <summary class="min-h-11 py-2 font-medium">More details</summary>
           <div class="mt-2 grid gap-4 sm:grid-cols-2">
           {text('salary', 'Salary')}
+          <div>
+            <label class="label" for={`${uid}-sent-in`}>Sent in</label>
+            <select id={`${uid}-sent-in`} class="field" onChange={(e) => setDraft('sentIn', e.currentTarget.value as Draft['sentIn'])}>
+              <option value="" selected={!draft.sentIn}>Not noted</option>
+              <For each={LANGUAGES}>{(entry) => <option value={entry} selected={entry === draft.sentIn}>{LANGUAGE_LABEL[entry]}</option>}</For>
+            </select>
+          </div>
+          <div>
+            <label class="label" for={`${uid}-requires`}>Languages required</label>
+            <select id={`${uid}-requires`} class="field" onChange={(e) => setDraft('requires', e.currentTarget.value as Draft['requires'])}>
+              <option value="" selected={!draft.requires}>Not noted</option>
+              <For each={REQUIREMENTS}>{(entry) => <option value={entry} selected={entry === draft.requires}>{REQUIREMENT_LABEL[entry]}</option>}</For>
+            </select>
+          </div>
           {text('source', 'Source', { list: `${uid}-sources`, placeholder: 'LinkedIn, referral…' })}
           <datalist id={`${uid}-sources`}>
             <For each={[...new Set(state.items.map((item) => item.source).filter(Boolean))]}>{(value) => <option value={value} />}</For>

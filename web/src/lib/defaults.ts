@@ -11,6 +11,8 @@ export const newDraft = (): Draft => ({
   location: settings.location,
   workFormat: settings.workFormat,
   source: '',
+  sentIn: settings.language,
+  requires: '',
   status: 'applied',
   appliedOn: today(),
   nextStep: '',

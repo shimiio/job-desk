@@ -3,7 +3,7 @@ import { today } from './dates'
 import { portals, replacePortals, type Portal } from './portals'
 import { changeSettings, cleanSettings, settings } from './settings'
 import { replaceAll, state } from './store'
-import { STATUSES, WORK_FORMATS, type Application } from './types'
+import { LANGUAGES, REQUIREMENTS, STATUSES, WORK_FORMATS, type Application } from './types'
 
 interface Backup {
   app: 'job-desk'
@@ -54,6 +54,8 @@ function readApplication(value: unknown): Application {
     company: value.company,
     status,
     workFormat: WORK_FORMATS.find((entry) => entry === value.workFormat) ?? 'On-site',
+    sentIn: LANGUAGES.find((entry) => entry === value.sentIn) ?? '',
+    requires: REQUIREMENTS.find((entry) => entry === value.requires) ?? '',
     createdAt,
     events: events.length ? events : [{ id: crypto.randomUUID(), at: createdAt, type: 'created', text: 'Added to Job Desk' }],
   }

@@ -11,14 +11,14 @@ export interface Repository {
 
 const KEY = 'job-desk:v1'
 
-/** Early entries recorded status changes only as text, such as "Saved → Applied". */
+/** Early entries had no languages and recorded status changes only as text, such as "Saved → Applied". */
 function upgrade(item: Application): Application {
   const events = item.events.map((event) =>
     event.type === 'status' && !event.to
       ? { ...event, to: STATUSES.find((status) => event.text.endsWith(`→ ${STATUS_LABEL[status]}`)) }
       : event,
   )
-  return { ...item, events }
+  return { ...item, sentIn: item.sentIn ?? '', requires: item.requires ?? '', events }
 }
 
 function read(): Application[] {

@@ -6,7 +6,7 @@ import { daysFromToday, formatDate, formatRelative, toDateKey } from '../lib/dat
 import { sourceFromUrl } from '../lib/portals'
 import { addNote, completeNextStep, find, remove, update } from '../lib/store'
 import { renderMarkdown, safeUrl } from '../lib/text'
-import type { Application } from '../lib/types'
+import { LANGUAGE_LABEL, REQUIREMENT_LABEL, type Application } from '../lib/types'
 import { NotFoundPage } from './NotFoundPage'
 
 export function DetailPage() {
@@ -31,6 +31,8 @@ function Detail(props: { application: Application }) {
       ['Location', app().location],
       ['Work format', app().workFormat],
       ['Source', app().source || sourceFromUrl(app().url)],
+      ['Sent in', app().sentIn && LANGUAGE_LABEL[app().sentIn || 'de']],
+      ['Requires', app().requires && REQUIREMENT_LABEL[app().requires || 'de']],
       ['Applied', app().appliedOn && formatDate(app().appliedOn)],
     ].filter(([, value]) => value)
 

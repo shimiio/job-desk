@@ -9,9 +9,9 @@ import { newDraft } from '../lib/defaults'
 import { clearFilters } from '../lib/filters'
 import { sourceFromUrl } from '../lib/portals'
 import { isLink, parseQuickText } from '../lib/quickText'
-import { settings } from '../lib/settings'
+import { changeSettings, settings } from '../lib/settings'
 import { create, state } from '../lib/store'
-import { STATUS_LABEL, type Draft } from '../lib/types'
+import { LANGUAGE_LABEL, STATUS_LABEL, type Draft } from '../lib/types'
 import { ApplicationForm } from './ApplicationForm'
 
 /** One line in, one application out. The browser button fills the line through the URL. */
@@ -73,7 +73,7 @@ export function QuickAdd() {
   }
 
   const preview = () =>
-    [parsed().position, sourceFromUrl(parsed().url), 'today', settings.location, settings.workFormat.toLowerCase()].filter(Boolean).join(' · ')
+    [parsed().position, sourceFromUrl(parsed().url), 'today', `in ${LANGUAGE_LABEL[settings.language]}`, settings.location, settings.workFormat.toLowerCase()].filter(Boolean).join(' · ')
 
   return (
     <form onSubmit={submit} aria-label="Quick add">
@@ -107,6 +107,15 @@ export function QuickAdd() {
             setHint('')
           }}
         />
+        <button
+          type="button"
+          class="icon-btn text-sm font-semibold uppercase"
+          aria-label={`Sent in ${LANGUAGE_LABEL[settings.language]}, press to switch`}
+          title={`Sent in ${LANGUAGE_LABEL[settings.language]}`}
+          onClick={() => changeSettings({ language: settings.language === 'de' ? 'en' : 'de' })}
+        >
+          {settings.language}
+        </button>
         <button type="button" class="icon-btn" aria-label="Add with details" title="Add with details" onClick={() => setDetailed(true)}>
           <SlidersHorizontal size={18} />
         </button>
