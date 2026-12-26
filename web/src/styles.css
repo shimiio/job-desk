@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+
+@theme {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-page: light-dark(#ffffff, #141414);
+  --color-panel: light-dark(#f4f3f1, #1d1d1c);
+  --color-raised: light-dark(#ffffff, #292827);
+  --color-line: light-dark(#dedcd8, #3a3937);
+  --color-ink: light-dark(#191816, #f3f1ed);
+  --color-muted: light-dark(#66625b, #aaa59c);
+  --color-brand: light-dark(#2746e0, #3f5cf0);
+  --color-link: light-dark(#2746e0, #9dafff);
+  --color-danger: light-dark(#b3261e, #ff9d94);
+}
+
+/* Read from inline styles, which Tailwind cannot see, so these must always be emitted. */
+@theme static {
+  --color-saved: light-dark(#8a857b, #a39d92);
+  --color-applied: light-dark(#2746e0, #7d94ff);
+  --color-screening: light-dark(#8b3fc7, #c58bf0);
+  --color-interview: light-dark(#d97a00, #ffb04d);
+  --color-offer: light-dark(#14804a, #56c98b);
+  --color-rejected: light-dark(#b3261e, #e9786f);
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-page text-ink font-sans text-base antialiased;
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-raised px-4 font-medium transition-colors hover:border-muted;
+  }
+  .btn-primary {
+    @apply border-brand bg-brand text-white hover:border-brand hover:brightness-110;
+  }
+  .btn-danger {
+    @apply text-danger hover:border-danger;
+  }
+  .field {
+    @apply min-h-11 w-full min-w-0 rounded-lg border border-line bg-raised px-3 py-2 text-ink placeholder:text-muted;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-muted;
+  }
+  .prose-notes {
+    @apply leading-relaxed break-words;
+    & > * + * { @apply mt-3; }
+    & :is(h1, h2, h3) { @apply mt-5 text-lg font-semibold first:mt-0; }
+    & ul { @apply list-disc pl-5; }
+    & ol { @apply list-decimal pl-5; }
+    & a { @apply text-link underline; }
+    & code { @apply rounded bg-panel px-1 text-sm; }
+    & pre { @apply overflow-x-auto rounded-lg bg-panel p-3; }
+    & blockquote { @apply text-muted pl-4; }
+  }
+}

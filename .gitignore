@@ -1,0 +1,17 @@
+node_modules/
+dist/
+bin/
+obj/
+.vs/
+.idea/
+*.log
+
+# Personal data and secrets must never reach the public repository
+.env
+.env.*
+!.env.example
+data/
+uploads/
+*.db
+*.db-*
+*.sqlite*
