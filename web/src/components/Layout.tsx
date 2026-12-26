@@ -1,75 +1,87 @@
-import { A, useNavigate, type RouteSectionProps } from '@solidjs/router'
-import { createSignal, For, Show } from 'solid-js'
+import { A, useLocation, type RouteSectionProps } from '@solidjs/router'
+import Briefcase from 'lucide-solid/icons/briefcase'
+import ChartPie from 'lucide-solid/icons/chart-pie'
+import Columns3 from 'lucide-solid/icons/columns-3'
+import Compass from 'lucide-solid/icons/compass'
+import Settings from 'lucide-solid/icons/settings'
+import Undo2 from 'lucide-solid/icons/undo-2'
+import { For, Show } from 'solid-js'
+import { Dynamic } from 'solid-js/web'
 import { settings } from '../lib/settings'
-import { create, error, find, scheduling, setError, setScheduling, state } from '../lib/store'
-import { ApplicationForm } from './ApplicationForm'
+import { error, find, scheduling, setError, setScheduling, state, undo, undoable } from '../lib/store'
 import { SchedulePrompt } from './SchedulePrompt'
 
 export function Layout(props: RouteSectionProps) {
-  const [adding, setAdding] = createSignal(false)
-  const navigate = useNavigate()
+  const location = useLocation()
   const links = () => [
-    { href: '/', label: 'Applications' },
-    ...(settings.showBoard ? [{ href: '/board', label: 'Board' }] : []),
-    { href: '/settings', label: 'Settings' },
+    { href: '/', label: 'Jobs', icon: Briefcase },
+    ...(settings.showBoard ? [{ href: '/board', label: 'Board', icon: Columns3 }] : []),
+    { href: '/stats', label: 'Stats', icon: ChartPie },
+    { href: '/portals', label: 'Portals', icon: Compass },
   ]
+  const width = () => {
+    if (location.pathname === '/board') return 'max-w-[1400px]'
+    return location.pathname.startsWith('/applications/') ? 'max-w-5xl' : 'max-w-3xl'
+  }
 
   return (
-    <div class="flex min-h-dvh flex-col">
-      <header class="border-b border-line">
-        <div class="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 sm:px-6">
-          <A href="/" class="flex min-h-11 items-center gap-2 text-lg font-semibold">
-            <img src="/favicon.svg" alt="" class="size-7" />
-            Job Desk
+    <>
+      <div class="backdrop" classList={{ still: !settings.motion }} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+      <div class="mx-auto flex min-h-dvh flex-col px-3 pb-8 sm:px-6" classList={{ [width()]: true }}>
+        <nav aria-label="Main" class="flex items-center justify-center gap-0.5 py-3 sm:gap-1 sm:py-5">
+          <For each={links()}>
+            {(link) => (
+              <A
+                href={link.href}
+                end
+                class="flex min-h-11 items-center gap-2 rounded-full px-3 font-medium transition-colors sm:px-4"
+                activeClass="bg-glass text-ink"
+                inactiveClass="text-muted hover:text-ink"
+              >
+                <Dynamic component={link.icon} size={18} aria-hidden="true" />
+                {link.label}
+              </A>
+            )}
+          </For>
+          <A href="/settings" class="icon-btn rounded-full" activeClass="bg-glass text-ink" title="Settings" aria-label="Settings">
+            <Settings size={18} />
           </A>
-          <nav aria-label="Main" class="order-last flex w-full gap-1 sm:order-none sm:w-auto">
-            <For each={links()}>
-              {(link) => (
-                <A
-                  href={link.href}
-                  end
-                  class="flex min-h-11 items-center rounded-lg px-3 font-medium"
-                  activeClass="bg-panel text-ink"
-                  inactiveClass="text-muted hover:text-ink"
-                >
-                  {link.label}
-                </A>
-              )}
-            </For>
-          </nav>
-          <button type="button" class="btn btn-primary ml-auto" onClick={() => setAdding(true)}>
-            Add with details
-          </button>
-        </div>
-      </header>
+        </nav>
 
-      <Show when={error()}>
-        <div role="alert" class="flex items-center justify-between gap-4 bg-danger px-4 py-2 text-page sm:px-6">
-          <span>{error()}</span>
-          <button type="button" class="min-h-11 px-2 font-semibold underline" onClick={() => setError('')}>
-            Dismiss
-          </button>
-        </div>
-      </Show>
-
-      <main class="mx-auto flex w-full min-w-0 max-w-[1500px] flex-1 flex-col px-4 py-6 sm:px-6 sm:py-8">
-        <Show when={state.ready} fallback={<p class="text-muted">Loading…</p>}>
-          {props.children}
+        <Show when={error()}>
+          <div role="alert" class="mb-3 flex items-center justify-between gap-4 rounded-2xl bg-danger px-4 py-1 text-page">
+            <span>{error()}</span>
+            <button type="button" class="min-h-11 px-2 font-semibold underline" onClick={() => setError('')}>Dismiss</button>
+          </div>
         </Show>
-      </main>
+
+        <main class="glass min-w-0 p-4 sm:p-7">
+          <Show when={state.ready} fallback={<p class="text-muted">Loading…</p>}>
+            {props.children}
+          </Show>
+        </main>
+      </div>
+
+      <div role="status" class="pointer-events-none fixed inset-x-0 bottom-5 z-20 flex justify-center px-4">
+        <Show when={undoable()}>
+          {(entry) => (
+            <div class="pointer-events-auto flex items-center gap-3 rounded-2xl bg-ink py-1 pr-2 pl-5 text-page shadow-lg">
+              {entry().company} moved to Closed
+              <button type="button" class="flex min-h-11 items-center gap-2 rounded-xl px-3 font-semibold hover:underline" onClick={undo}>
+                <Undo2 size={18} aria-hidden="true" /> Undo
+              </button>
+            </div>
+          )}
+        </Show>
+      </div>
 
       <Show when={find(scheduling())} keyed>
         {(application) => <SchedulePrompt application={application} onClose={() => setScheduling('')} />}
       </Show>
-
-      <Show when={adding()}>
-        <ApplicationForm
-          title="Add application"
-          submitLabel="Add application"
-          onClose={() => setAdding(false)}
-          onSubmit={(draft) => navigate(`/applications/${create(draft)}`)}
-        />
-      </Show>
-    </div>
+    </>
   )
 }

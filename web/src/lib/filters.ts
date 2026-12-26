@@ -1,23 +1,24 @@
 import { createMemo, createSignal } from 'solid-js'
-import { isNoReply, isWaiting } from './replies'
+import { isNoReply } from './replies'
 import { state } from './store'
 import type { Application } from './types'
 
+const isClosed = (item: Application) => item.status === 'rejected' || isNoReply(item)
+
 export const VIEWS = {
+  active: { label: 'Active', match: (item: Application) => !isClosed(item) },
+  closed: { label: 'Closed', match: isClosed },
   all: { label: 'All', match: () => true },
-  waiting: { label: 'Waiting', match: (item: Application) => isWaiting(item) && !isNoReply(item) },
-  rejected: { label: 'Rejected', match: (item: Application) => item.status === 'rejected' },
-  noReply: { label: 'No reply', match: isNoReply },
 } satisfies Record<string, { label: string; match: (item: Application) => boolean }>
 
 export type View = keyof typeof VIEWS
 
 export const [query, setQuery] = createSignal('')
-export const [view, setView] = createSignal<View>('all')
+export const [view, setView] = createSignal<View>('active')
 
 export function clearFilters() {
   setQuery('')
-  setView('all')
+  setView('active')
 }
 
 /** Call inside a component: the memo belongs to its owner. */

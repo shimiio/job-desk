@@ -1,71 +1,132 @@
 import { useSearchParams } from '@solidjs/router'
+import CornerDownLeft from 'lucide-solid/icons/corner-down-left'
+import LinkIcon from 'lucide-solid/icons/link'
+import Plus from 'lucide-solid/icons/plus'
+import SlidersHorizontal from 'lucide-solid/icons/sliders-horizontal'
+import X from 'lucide-solid/icons/x'
 import { createMemo, createSignal, onMount, Show } from 'solid-js'
 import { formatDate } from '../lib/dates'
 import { newDraft } from '../lib/defaults'
 import { clearFilters } from '../lib/filters'
+import { sourceFromUrl } from '../lib/portals'
+import { isLink, parseQuickText } from '../lib/quickText'
 import { settings } from '../lib/settings'
 import { create, state } from '../lib/store'
-import { STATUS_LABEL } from '../lib/types'
+import { STATUS_LABEL, type Draft } from '../lib/types'
+import { ApplicationForm } from './ApplicationForm'
 
-/** Two required fields; everything else comes from the defaults. The browser button fills them through the URL. */
+/** One line in, one application out. The browser button fills the line through the URL. */
 export function QuickAdd() {
-  let companyInput!: HTMLInputElement
-  let submitButton!: HTMLButtonElement
+  let input!: HTMLInputElement
   const [params, setParams] = useSearchParams<{ company: string; position: string; url: string }>()
-  const initial = (key: 'company' | 'position' | 'url') => [params[key] ?? ''].flat()[0] ?? ''
-  const [company, setCompany] = createSignal(initial('company'))
-  const [position, setPosition] = createSignal(initial('position'))
-  const [url, setUrl] = createSignal(initial('url'))
+  const param = (key: 'company' | 'position' | 'url') => [params[key] ?? ''].flat()[0] ?? ''
+  // A comma inside a company name would be read as the separator.
+  const prefilled = [param('company').replaceAll(',', ''), param('position')]
+  const [text, setText] = createSignal(prefilled.some(Boolean) ? prefilled.join(', ') : '')
+  const [link, setLink] = createSignal(isLink(param('url')) ? param('url') : '')
+  const [detailed, setDetailed] = createSignal(false)
+  const [hint, setHint] = createSignal('')
 
   onMount(() => {
-    if (!url() && !position() && !company()) return
+    if (!text() && !link()) return
     // Filled once: a reload must not bring the same posting back.
     setParams({ company: undefined, position: undefined, url: undefined }, { replace: true })
-    ;(company() ? submitButton : companyInput).focus()
+    input.focus()
+    const cursor = prefilled[0] ? text().length : 0
+    input.setSelectionRange(cursor, cursor)
   })
 
+  const parsed = createMemo(() => {
+    const result = parseQuickText(text())
+    return { ...result, url: result.url || link() }
+  })
+  const draft = (): Draft => ({ ...newDraft(), ...parsed(), source: sourceFromUrl(parsed().url) })
+
   const earlier = createMemo(() => {
-    const name = company().trim().toLowerCase()
+    const name = parsed().company.toLowerCase()
     if (!name) return undefined
     return state.items
       .filter((item) => item.company.trim().toLowerCase() === name)
       .sort((a, b) => b.appliedOn.localeCompare(a.appliedOn))[0]
   })
 
-  function submit(event: SubmitEvent) {
-    event.preventDefault()
-    create({ ...newDraft(), company: company().trim(), position: position().trim(), url: url().trim() })
+  function add(value: Draft) {
+    create(value)
     clearFilters() // Otherwise an active filter could hide the new row.
-    setCompany('')
-    setPosition('')
-    setUrl('')
-    companyInput.focus()
+    setText('')
+    setLink('')
+    setHint('')
+    input.focus()
   }
 
+  function submit(event: SubmitEvent) {
+    event.preventDefault()
+    if (parsed().company) add(draft())
+    else setHint('Type the company first, then a comma and the position.')
+  }
+
+  function paste(event: ClipboardEvent) {
+    const pasted = event.clipboardData?.getData('text') ?? ''
+    if (!isLink(pasted)) return
+    event.preventDefault()
+    setLink(pasted.trim())
+  }
+
+  const preview = () =>
+    [parsed().position, sourceFromUrl(parsed().url), 'today', settings.location, settings.workFormat.toLowerCase()].filter(Boolean).join(' · ')
+
   return (
-    <form onSubmit={submit} aria-label="Quick add" class="mb-8 rounded-2xl bg-panel p-4">
-      <div class="grid gap-3 md:grid-cols-[1fr_1fr_1fr_auto]">
-        <input ref={companyInput} class="field" aria-label="Company" placeholder="Company" required pattern=".*\S.*" autocomplete="off" value={company()} onInput={(e) => setCompany(e.currentTarget.value)} />
-        <input class="field" aria-label="Position" placeholder="Position" required pattern=".*\S.*" autocomplete="off" value={position()} onInput={(e) => setPosition(e.currentTarget.value)} />
-        <input class="field" aria-label="Link" placeholder="Link (optional)" type="url" pattern="https?://.+" title="Start with http:// or https://" value={url()} onInput={(e) => setUrl(e.currentTarget.value)} />
-        <button ref={submitButton} type="submit" class="btn btn-primary">Add</button>
+    <form onSubmit={submit} aria-label="Quick add">
+      <div class="flex items-center gap-1 rounded-2xl bg-tint pr-1.5 pl-4 focus-within:outline-2 focus-within:outline-link">
+        <Plus size={20} aria-hidden="true" class="shrink-0 text-muted" />
+        <input
+          ref={input}
+          aria-label="Company, position"
+          placeholder="Company, position"
+          autocomplete="off"
+          class="min-h-14 min-w-0 flex-1 bg-transparent px-2 text-lg outline-none placeholder:text-muted"
+          value={text()}
+          onInput={(e) => {
+            setText(e.currentTarget.value)
+            setHint('')
+          }}
+          onPaste={paste}
+        />
+        <button type="button" class="icon-btn" aria-label="Add with details" title="Add with details" onClick={() => setDetailed(true)}>
+          <SlidersHorizontal size={18} />
+        </button>
+        <button type="submit" class="icon-btn text-link" aria-label="Add" title="Add (Enter)">
+          <CornerDownLeft size={20} />
+        </button>
       </div>
-      <p class="mt-2.5 text-sm" aria-live="polite">
-        <Show
-          when={earlier()}
-          fallback={
-            <span class="text-muted">
-              Saved as applied today, {[settings.location, settings.workFormat.toLowerCase()].filter(Boolean).join(', ')}.
-            </span>
-          }
-        >
-          {(item) => (
-            <span class="font-medium">
-              {item().appliedOn ? `You applied here on ${formatDate(item().appliedOn)}` : 'You already saved this company'}: {item().position} ({STATUS_LABEL[item().status]}).
-            </span>
-          )}
+
+      <div class="mt-1.5 flex flex-wrap items-center gap-x-3 px-4 text-sm text-muted empty:hidden" aria-live="polite">
+        <Show when={link()}>
+          <span class="flex items-center gap-1.5">
+            <LinkIcon size={14} aria-hidden="true" />
+            {new URL(link()).hostname}
+            <button type="button" class="p-1.5 hover:text-ink" aria-label="Remove link" onClick={() => setLink('')}><X size={14} /></button>
+          </span>
         </Show>
-      </p>
+        <Show when={hint()} fallback={
+          <Show when={parsed().company}>
+            <Show when={earlier()} fallback={<span>{preview()}</span>}>
+              {(item) => (
+                <span class="font-medium text-ink">
+                  {item().appliedOn ? `You applied here on ${formatDate(item().appliedOn)}` : 'You already saved this company'}
+                  {item().position && `: ${item().position}`} ({STATUS_LABEL[item().status]})
+                </span>
+              )}
+            </Show>
+          </Show>
+        }>
+          <span class="font-medium text-ink">{hint()}</span>
+        </Show>
+      </div>
+
+      <Show when={detailed()}>
+        <ApplicationForm title="Add application" submitLabel="Add application" initial={draft()} onClose={() => setDetailed(false)} onSubmit={add} />
+      </Show>
     </form>
   )
 }

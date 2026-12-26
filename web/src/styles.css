@@ -3,25 +3,35 @@
 
 @theme {
   --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --color-page: light-dark(#ffffff, #141414);
-  --color-panel: light-dark(#f4f3f1, #1d1d1c);
-  --color-raised: light-dark(#ffffff, #292827);
-  --color-line: light-dark(#dedcd8, #3a3937);
-  --color-ink: light-dark(#191816, #f3f1ed);
-  --color-muted: light-dark(#66625b, #aaa59c);
-  --color-brand: light-dark(#2746e0, #3f5cf0);
-  --color-link: light-dark(#2746e0, #9dafff);
-  --color-danger: light-dark(#b3261e, #ff9d94);
+  --color-page: light-dark(#fbf9fb, #221d2b);
+  --color-glass: light-dark(rgb(255 255 255 / 0.76), rgb(34 29 43 / 0.82));
+  /* A quiet fill on top of the glass */
+  --color-tint: light-dark(rgb(96 76 128 / 0.07), rgb(255 255 255 / 0.07));
+  --color-warm: light-dark(rgb(255 196 148 / 0.28), rgb(214 140 80 / 0.16));
+  --color-panel: var(--color-tint);
+  --color-raised: light-dark(#ffffff, #2e2839);
+  --color-line: light-dark(#e2dce6, #443c51);
+  --color-ink: light-dark(#2b2632, #f0ecf4);
+  --color-muted: light-dark(#665f70, #b1a9bd);
+  --color-brand: light-dark(#4c5bc0, #5a6ad4);
+  --color-link: light-dark(#4c5bc0, #aab4ff);
+  --color-danger: light-dark(#b8324a, #ff9fae);
 }
 
 /* Read from inline styles, which Tailwind cannot see, so these must always be emitted. */
 @theme static {
-  --color-saved: light-dark(#8a857b, #a39d92);
-  --color-applied: light-dark(#2746e0, #7d94ff);
-  --color-screening: light-dark(#8b3fc7, #c58bf0);
-  --color-interview: light-dark(#d97a00, #ffb04d);
-  --color-offer: light-dark(#14804a, #56c98b);
-  --color-rejected: light-dark(#b3261e, #e9786f);
+  --color-saved: light-dark(#8a8494, #a49db0);
+  --color-applied: light-dark(#4a7fd6, #5f93e6);
+  --color-screening: light-dark(#a83a8c, #b8559f);
+  --color-interview: light-dark(#c77a16, #c98528);
+  --color-offer: light-dark(#2f9468, #3aa376);
+  --color-rejected: light-dark(#d1495f, #d95f74);
+  --color-silent: light-dark(#8a8494, #8d8798);
+
+  --color-heat-0: light-dark(rgb(96 76 128 / 0.09), rgb(255 255 255 / 0.07));
+  --color-heat-1: light-dark(#b9c4f2, #3d4680);
+  --color-heat-2: light-dark(#7d8de0, #6877cf);
+  --color-heat-3: light-dark(#4552b0, #a9b4ff);
 }
 
 @layer base {
@@ -43,13 +53,50 @@
   @media (prefers-reduced-motion: reduce) {
     * {
       transition: none !important;
+      animation: none !important;
     }
   }
 }
 
 @layer components {
+  /*
+   * Soft color fields drifting behind the page. They are plain gradients moved with
+   * transform, and the panel above is only translucent: it looks like frosted glass
+   * without the cost of blurring a moving picture on every frame.
+   */
+  .backdrop {
+    @apply fixed inset-0 -z-10 overflow-hidden;
+    background: light-dark(#f4eff5, #17131e);
+    & i {
+      position: absolute;
+      width: max(75vw, 620px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, var(--blob), transparent);
+      animation: drift 70s ease-in-out infinite alternate;
+    }
+    & i:nth-child(1) { --blob: light-dark(#ffc9ab, #5b2d3f); top: -30%; left: -20%; --to: 22vw, 24vh; }
+    & i:nth-child(2) { --blob: light-dark(#c9bdf8, #47306f); top: 5%; right: -28%; animation-duration: 95s; --to: -24vw, 18vh; }
+    & i:nth-child(3) { --blob: light-dark(#b3dcf5, #1f3f68); bottom: -45%; left: 5%; animation-duration: 82s; --to: 20vw, -26vh; }
+    &.still i { animation: none; }
+  }
+  .glass {
+    @apply rounded-3xl bg-glass;
+    box-shadow: inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.07)), 0 12px 40px rgb(60 40 90 / 0.08);
+  }
+  .dialog {
+    @apply m-auto rounded-3xl bg-page p-5 text-ink backdrop:bg-black/40 sm:p-7;
+  }
+  .icon-btn {
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted transition hover:bg-tint hover:text-ink;
+  }
+  .tile {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-xl font-semibold;
+    background: light-dark(oklch(0.9 0.055 var(--hue)), oklch(0.38 0.06 var(--hue)));
+    color: light-dark(oklch(0.38 0.09 var(--hue)), oklch(0.92 0.05 var(--hue)));
+  }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-raised px-4 font-medium transition-colors hover:border-muted;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-raised px-4 font-medium transition-colors hover:border-muted;
   }
   .btn-primary {
     @apply border-brand bg-brand text-white hover:border-brand hover:brightness-110;
@@ -58,7 +105,7 @@
     @apply text-danger hover:border-danger;
   }
   .field {
-    @apply min-h-11 w-full min-w-0 rounded-lg border border-line bg-raised px-3 py-2 text-ink placeholder:text-muted;
+    @apply min-h-11 w-full min-w-0 rounded-xl border border-line bg-raised px-3 py-2 text-ink placeholder:text-muted;
   }
   .label {
     @apply mb-1 block text-sm font-medium text-muted;
@@ -73,5 +120,11 @@
     & code { @apply rounded bg-panel px-1 text-sm; }
     & pre { @apply overflow-x-auto rounded-lg bg-panel p-3; }
     & blockquote { @apply text-muted pl-4; }
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(var(--to)) scale(1.15);
   }
 }

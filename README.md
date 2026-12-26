@@ -23,5 +23,6 @@ npm run dev
 
 - `web/src/lib/repository.ts` is the only place that reads or writes stored data. The API client will replace it.
 - `web/src/lib/settings.ts` holds user settings: the board, defaults for new applications and the no-reply limit.
+- `web/src/lib/portals.ts` holds the job portals and recognizes them by posting link.
 - `web/src/lib/bookmarklet.ts` builds the browser button that fills in a posting from the current page.
 - `web/src/lib/store.ts` holds application state and the rules for status changes and history.

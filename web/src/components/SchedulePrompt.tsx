@@ -21,11 +21,11 @@ export function SchedulePrompt(props: { application: Application; onClose: () =>
       ref={dialog}
       aria-labelledby="schedule-title"
       onClose={() => props.onClose()}
-      class="m-auto w-[min(440px,calc(100vw-1.5rem))] rounded-2xl bg-page p-5 text-ink backdrop:bg-black/50 sm:p-6"
+      class="dialog w-[min(440px,calc(100vw-1.5rem))]"
     >
       <form onSubmit={submit}>
         <h2 id="schedule-title" class="text-2xl font-semibold">When is it?</h2>
-        <p class="mt-1 mb-4 text-muted">{props.application.company}, {props.application.position}</p>
+        <p class="mt-1 mb-4 text-muted">{[props.application.company, props.application.position].filter(Boolean).join(', ')}</p>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="label" for="schedule-date">Date</label>

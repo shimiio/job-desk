@@ -3,6 +3,8 @@ import { WORK_FORMATS, type WorkFormat } from './types'
 
 export interface Settings {
   showBoard: boolean
+  /** Slowly moving background */
+  motion: boolean
   /** Prefilled in every new application */
   location: string
   workFormat: WorkFormat
@@ -10,7 +12,7 @@ export interface Settings {
   noReplyDays: number
 }
 
-const DEFAULTS: Settings = { showBoard: false, location: 'Vienna, Austria', workFormat: 'On-site', noReplyDays: 30 }
+const DEFAULTS: Settings = { showBoard: false, motion: true, location: 'Vienna, Austria', workFormat: 'On-site', noReplyDays: 30 }
 const KEY = 'job-desk:settings'
 
 function read(): Settings {

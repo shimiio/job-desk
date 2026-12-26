@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js'
-import { createStore, produce, unwrap } from 'solid-js/store'
+import { createStore, produce, reconcile, unwrap } from 'solid-js/store'
 import { today } from './dates'
 import { repository } from './repository'
 import { STATUS_LABEL, type Application, type Draft, type HistoryEvent, type Status } from './types'
@@ -68,13 +68,37 @@ export const update = (id: string, patch: Partial<Draft>) =>
     if (status) applyStatus(item, status)
   })
 
+const UNDO_MS = 8000
+let undoTimer: ReturnType<typeof setTimeout> | undefined
+
+/** The application as it was before it was marked rejected, while that can still be undone. */
+const [undoable, setUndoable] = createSignal<Application>()
+export { undoable }
+
+function offerUndo(before: Application) {
+  clearTimeout(undoTimer)
+  setUndoable(before)
+  undoTimer = setTimeout(() => setUndoable(undefined), UNDO_MS)
+}
+
+export function undo() {
+  const before = undoable()
+  if (!before) return
+  clearTimeout(undoTimer)
+  setUndoable(undefined)
+  setState('items', (item) => item.id === before.id, reconcile(before))
+  void persist(before.id)
+}
+
 /** The application whose call or interview date should be asked for, if any. */
 export const [scheduling, setScheduling] = createSignal('')
 
 export function setStatus(id: string, status: Status) {
-  const changed = find(id)?.status !== status
+  const item = find(id)
+  if (!item || item.status === status) return
+  if (status === 'rejected') offerUndo(structuredClone(unwrap(item)))
   void update(id, { status })
-  if (changed && (status === 'screening' || status === 'interview')) setScheduling(id)
+  if (status === 'screening' || status === 'interview') setScheduling(id)
 }
 
 export const addNote = (id: string, text: string) =>
@@ -94,5 +118,14 @@ export async function remove(id: string) {
     setState('items', (items) => items.filter((item) => item.id !== id))
   } catch {
     setError('Could not delete this application.')
+  }
+}
+
+export async function replaceAll(items: Application[]) {
+  try {
+    await repository.replaceAll(items)
+    setState('items', items)
+  } catch {
+    setError('Could not replace your data.')
   }
 }

@@ -13,6 +13,7 @@
     "@fontsource-variable/instrument-sans": "^6.0.0",
     "@solidjs/router": "^1.0.3",
     "dompurify": "^3.5.2",
+    "lucide-solid": "^1.96.0",
     "marked": "^18.4.4",
     "solid-js": "^1.9.21"
   },

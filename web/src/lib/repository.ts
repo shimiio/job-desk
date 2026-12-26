@@ -6,6 +6,7 @@ export interface Repository {
   list(): Promise<Application[]>
   save(application: Application): Promise<void>
   remove(id: string): Promise<void>
+  replaceAll(applications: Application[]): Promise<void>
 }
 
 const KEY = 'job-desk:v1'
@@ -52,5 +53,8 @@ export const repository: Repository = {
   },
   async remove(id) {
     write(read().filter((item) => item.id !== id))
+  },
+  async replaceAll(applications) {
+    write(applications)
   },
 }

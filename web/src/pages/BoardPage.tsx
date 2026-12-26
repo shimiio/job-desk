@@ -1,7 +1,7 @@
 import { A } from '@solidjs/router'
 import { createSignal, For, Show } from 'solid-js'
 import { SearchField } from '../components/SearchField'
-import { StatusDot, statusColor } from '../components/Status'
+import { LookIcon, lookColor } from '../components/Icon'
 import { daysFromToday, formatRelative } from '../lib/dates'
 import { createSearch } from '../lib/filters'
 import { setStatus } from '../lib/store'
@@ -25,15 +25,15 @@ export function BoardPage() {
         <h1 class="text-3xl font-semibold">Board</h1>
         <SearchField />
       </div>
-      <div class="-mx-4 flex flex-1 snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6">
+      <div class="-mx-4 flex min-h-[60vh] flex-1 snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:-mx-7 sm:scroll-px-7 sm:px-7">
         <For each={STATUSES}>
           {(status) => {
             const items = () => filtered().filter((item) => item.status === status)
             return (
               <section
                 aria-label={STATUS_LABEL[status]}
-                class="flex w-[78vw] shrink-0 snap-start flex-col rounded-xl bg-panel p-2.5 sm:w-60 xl:w-auto xl:min-w-0 xl:flex-1"
-                style={{ 'box-shadow': target() === status ? `inset 0 0 0 2px ${statusColor(status)}` : undefined }}
+                class="flex w-[78vw] shrink-0 snap-start flex-col rounded-2xl bg-panel p-2.5 sm:w-60 xl:w-auto xl:min-w-0 xl:flex-1"
+                style={{ 'box-shadow': target() === status ? `inset 0 0 0 2px ${lookColor(status)}` : undefined }}
                 onDragOver={(e) => {
                   if (!dragged()) return
                   e.preventDefault()
@@ -45,7 +45,7 @@ export function BoardPage() {
                 onDrop={(e) => drop(e, status)}
               >
                 <h2 class="flex items-center gap-2 px-1.5 pt-1 pb-3 font-semibold">
-                  <StatusDot status={status} />
+                  <LookIcon look={status} />
                   {STATUS_LABEL[status]}
                   <span class="ml-auto font-normal text-muted">{items().length}</span>
                 </h2>
@@ -89,7 +89,7 @@ function Card(props: { application: Application; dragging: boolean; onDragStart:
       <h3 class="font-semibold leading-snug break-words">
         {/* The link covers the whole card; dragging is handled by the card itself. */}
         <A href={`/applications/${props.application.id}`} draggable={false} class="after:absolute after:inset-0">
-          {props.application.position}
+          {props.application.position || props.application.company}
         </A>
       </h3>
       <p class="mt-0.5 break-words">{props.application.company}</p>

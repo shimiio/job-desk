@@ -3,6 +3,7 @@ import { createSignal, For, Show } from 'solid-js'
 import { ApplicationForm } from '../components/ApplicationForm'
 import { StatusSelect } from '../components/Status'
 import { daysFromToday, formatDate, formatRelative, toDateKey } from '../lib/dates'
+import { sourceFromUrl } from '../lib/portals'
 import { addNote, completeNextStep, find, remove, update } from '../lib/store'
 import { renderMarkdown, safeUrl } from '../lib/text'
 import type { Application } from '../lib/types'
@@ -29,7 +30,7 @@ function Detail(props: { application: Application }) {
       ['Salary', app().salary],
       ['Location', app().location],
       ['Work format', app().workFormat],
-      ['Source', app().source],
+      ['Source', app().source || sourceFromUrl(app().url)],
       ['Applied', app().appliedOn && formatDate(app().appliedOn)],
     ].filter(([, value]) => value)
 
@@ -42,7 +43,7 @@ function Detail(props: { application: Application }) {
     <>
       <div class="flex flex-wrap items-start gap-x-6 gap-y-4">
         <div class="mr-auto min-w-0">
-          <h1 class="text-3xl font-semibold leading-tight break-words sm:text-4xl">{app().position}</h1>
+          <h1 class="text-3xl font-semibold leading-tight break-words">{app().position || app().company}</h1>
           <p class="mt-1 text-xl text-muted">{app().company}</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -58,7 +59,7 @@ function Detail(props: { application: Application }) {
         </div>
       </div>
 
-      <dl class="mt-6 flex flex-wrap gap-x-10 gap-y-3 border-y border-line py-4">
+      <dl class="mt-6 flex flex-wrap gap-x-10 gap-y-3 rounded-2xl bg-tint px-5 py-4">
         <For each={facts()}>
           {([label, value]) => (
             <div>
@@ -69,7 +70,7 @@ function Detail(props: { application: Application }) {
         </For>
       </dl>
 
-      <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
+      <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
         <div class="flex min-w-0 flex-col gap-10">
           <Notes application={app()} />
           <section>
@@ -180,7 +181,7 @@ function History(props: { application: Application }) {
       <ol>
         <For each={events()}>
           {(event) => (
-            <li class="grid grid-cols-[64px_minmax(0,1fr)] gap-3 border-t border-line py-3">
+            <li class="grid grid-cols-[64px_minmax(0,1fr)] gap-3 py-2">
               <time class="text-muted" dateTime={event.at}>{formatDate(toDateKey(new Date(event.at)))}</time>
               <span class="break-words" classList={{ 'font-medium': event.type === 'status' }}>
                 {event.type === 'done' ? `Done: ${event.text}` : event.text}
