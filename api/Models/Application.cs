@@ -11,7 +11,7 @@ public class Application
     public string Url { get; set; } = "";
     public string Salary { get; set; } = "";
     public string Location { get; set; } = "";
-    public WorkFormat WorkFormat { get; set; }
+    public required WorkFormat WorkFormat { get; set; }
 
     /// <summary>The portal the posting was found on.</summary>
     public string Source { get; set; } = "";
@@ -22,7 +22,7 @@ public class Application
     /// <summary>Languages the posting asks for.</summary>
     public Requirement? Requires { get; set; }
 
-    public Status Status { get; set; }
+    public required Status Status { get; set; }
 
     /// <summary>Calendar date without a time zone; null until the application is sent.</summary>
     public DateOnly? AppliedOn { get; set; }
@@ -38,7 +38,7 @@ public class Application
     public string Description { get; set; } = "";
 
     /// <summary>UTC.</summary>
-    public DateTime CreatedAt { get; set; }
+    public required DateTime CreatedAt { get; set; }
 
     /// <summary>History, oldest first.</summary>
     public List<HistoryEvent> Events { get; set; } = [];

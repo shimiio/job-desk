@@ -6,9 +6,9 @@ public class HistoryEvent
     public required string Id { get; set; }
 
     /// <summary>UTC.</summary>
-    public DateTime At { get; set; }
+    public required DateTime At { get; set; }
 
-    public EventType Type { get; set; }
+    public required EventType Type { get; set; }
     public string Text { get; set; } = "";
 
     /// <summary>The new status, for status events.</summary>

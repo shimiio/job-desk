@@ -1,0 +1,34 @@
+# Try the API from Visual Studio, Rider or the REST Client extension for VS Code.
+@api = http://localhost:5318/api/applications
+
+### List
+GET {{api}}
+
+### Add or overwrite
+PUT {{api}}/example-1
+Content-Type: application/json
+
+{
+  "id": "example-1",
+  "company": "Example GmbH",
+  "position": "Junior .NET Developer",
+  "workFormat": "On-site",
+  "status": "applied",
+  "appliedOn": "2026-12-30",
+  "createdAt": "2026-12-30T10:00:00.000Z",
+  "events": [
+    { "id": "event-1", "at": "2026-12-30T10:00:00.000Z", "type": "created", "text": "Added to Job Desk" }
+  ]
+}
+
+### Refused: no company
+PUT {{api}}/example-2
+Content-Type: application/json
+
+{
+  "id": "example-2",
+  "company": "",
+  "workFormat": "Remote",
+  "status": "saved",
+  "createdAt": "2026-12-30T10:00:00.000Z"
+}

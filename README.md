@@ -37,3 +37,5 @@ dotnet run
 - `web/src/lib/store.ts` holds application state and the rules for status changes and history.
 - `api/Models` describes an application and its history, matching `web/src/lib/types.ts`.
 - `api/Storage` holds the database context and migrations.
+- `api/Endpoints` holds the HTTP API; `api/requests.http` has requests to try it.
+- `api/Json` keeps the JSON in the formats the web client uses.
