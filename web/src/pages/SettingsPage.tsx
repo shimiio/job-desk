@@ -1,8 +1,8 @@
-import { For } from 'solid-js'
+import { For, Show } from 'solid-js'
 import { DataSettings } from '../components/DataSettings'
 import { bookmarklet } from '../lib/bookmarklet'
 import { setHelpOpen } from '../lib/hotkeys'
-import { changeSettings, settings } from '../lib/settings'
+import { changeSettings, settings, type SiteLook } from '../lib/settings'
 import { WORK_FORMATS, type WorkFormat } from '../lib/types'
 
 export function SettingsPage() {
@@ -26,14 +26,23 @@ export function SettingsPage() {
       </div>
 
       <h2 class="mt-8 mb-3 text-xl font-semibold">View</h2>
+      <div class="mb-2 sm:max-w-64">
+        <label class="label" for="look">Style</label>
+        <select id="look" class="field" onChange={(e) => changeSettings({ look: e.currentTarget.value as SiteLook })}>
+          <option value="soft" selected={settings.look === 'soft'}>Soft</option>
+          <option value="strict" selected={settings.look === 'strict'}>Strict</option>
+        </select>
+      </div>
       <label class="flex min-h-11 items-center gap-3">
         <input type="checkbox" class="size-5 accent-brand" checked={settings.showBoard} onChange={(e) => changeSettings({ showBoard: e.currentTarget.checked })} />
         Show the board
       </label>
-      <label class="flex min-h-11 items-center gap-3">
-        <input type="checkbox" class="size-5 accent-brand" checked={settings.motion} onChange={(e) => changeSettings({ motion: e.currentTarget.checked })} />
-        Moving background
-      </label>
+      <Show when={settings.look === 'soft'}>
+        <label class="flex min-h-11 items-center gap-3">
+          <input type="checkbox" class="size-5 accent-brand" checked={settings.motion} onChange={(e) => changeSettings({ motion: e.currentTarget.checked })} />
+          Moving background
+        </label>
+      </Show>
       <label class="mt-2 flex min-h-11 flex-wrap items-center gap-3">
         Count as “No reply” after
         <input

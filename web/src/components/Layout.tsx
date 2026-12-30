@@ -6,7 +6,7 @@ import Compass from 'lucide-solid/icons/compass'
 import Mail from 'lucide-solid/icons/mail'
 import Settings from 'lucide-solid/icons/settings'
 import Undo2 from 'lucide-solid/icons/undo-2'
-import { For, onCleanup, onMount, Show } from 'solid-js'
+import { createRenderEffect, For, onCleanup, onMount, Show } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 import { handleHotkey, helpOpen, setHelpOpen } from '../lib/hotkeys'
 import { settings } from '../lib/settings'
@@ -19,6 +19,7 @@ export function Layout(props: RouteSectionProps) {
   const location = useLocation()
   const navigate = useNavigate()
   const onKeyDown = (event: KeyboardEvent) => handleHotkey(event, location.pathname, navigate)
+  createRenderEffect(() => (document.documentElement.dataset.look = settings.look))
   onMount(() => window.addEventListener('keydown', onKeyDown))
   onCleanup(() => window.removeEventListener('keydown', onKeyDown))
   const links = () => [

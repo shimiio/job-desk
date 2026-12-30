@@ -13,8 +13,10 @@ import { settings } from '../lib/settings'
 import { setStatus, state } from '../lib/store'
 import type { Application } from '../lib/types'
 
+const NOT_SENT = 'Not sent yet'
+
 const monthOf = (item: Application) => {
-  if (!item.appliedOn) return 'Not sent yet'
+  if (!item.appliedOn) return NOT_SENT
   const date = parseDateKey(item.appliedOn)
   const sameYear = date.getFullYear() === new Date().getFullYear()
   return date.toLocaleDateString('en-GB', { month: 'long', year: sameYear ? undefined : 'numeric' })
@@ -29,6 +31,12 @@ export function JobsPage() {
       .sort((a, b) => b.appliedOn.localeCompare(a.appliedOn) || b.createdAt.localeCompare(a.createdAt))
     return Map.groupBy(items, monthOf)
   })
+  // Counted across all views: a rejected application was still sent that month.
+  const totals = createMemo(() => Map.groupBy(found(), monthOf))
+  const total = (label: string) => {
+    const count = totals().get(label)?.length ?? 0
+    return label === NOT_SENT ? String(count) : `${count} sent`
+  }
 
   return (
     <>
@@ -63,7 +71,9 @@ export function JobsPage() {
       }>
         {(label) => (
           <section aria-label={label}>
-            <h2 class="mt-5 mb-1 px-3 text-sm font-medium text-muted">{label}</h2>
+            <h2 class="mt-5 mb-1 px-3 text-sm font-medium text-muted">
+              {label} <span class="ml-1 font-normal tabular-nums">{total(label)}</span>
+            </h2>
             <ul>
               <For each={groups().get(label)}>{(item) => <Row application={item} />}</For>
             </ul>
@@ -86,7 +96,7 @@ function Row(props: { application: Application }) {
   }
 
   return (
-    <li class="group relative flex items-center gap-3 rounded-xl px-3 py-1.5 transition-colors hover:bg-tint">
+    <li class="job-row group relative flex items-center gap-3 rounded-xl px-3 py-1.5 transition-colors hover:bg-tint">
       <Monogram name={item().company} />
       <div class="min-w-0 flex-1 leading-snug" title={item().appliedOn ? `Applied on ${formatDate(item().appliedOn)}` : undefined}>
         {/* The link covers the whole row; the status control sits above it. */}

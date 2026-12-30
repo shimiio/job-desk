@@ -129,3 +129,48 @@
     transform: translate(var(--to)) scale(1.15);
   }
 }
+
+/*
+ * The strict look: neutral surfaces, thin lines and small corners instead of glass and
+ * color fields. Kept outside the layers so that it wins over utilities.
+ */
+[data-look='strict'] {
+  --color-page: light-dark(#ffffff, #141416);
+  --color-glass: light-dark(#ffffff, #141416);
+  --color-tint: light-dark(#f3f3f4, #222225);
+  --color-warm: light-dark(#f3f3f4, #222225);
+  --color-raised: light-dark(#ffffff, #1b1b1e);
+  --color-line: light-dark(#d9d9dd, #38383d);
+  --color-ink: light-dark(#18181b, #ededef);
+  --color-muted: light-dark(#5f5f67, #a3a3ab);
+  --color-heat-0: light-dark(#ececee, #29292d);
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
+
+  & .backdrop {
+    display: none;
+  }
+  & .glass {
+    border-radius: 0;
+    border-top: 1px solid var(--color-line);
+    box-shadow: none;
+  }
+  & nav a {
+    border-radius: var(--radius-xl);
+  }
+  & nav a[aria-current='page'] {
+    background: var(--color-tint);
+  }
+  & .job-row {
+    border-radius: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  & .job-row a::after {
+    border-radius: 0;
+  }
+  & .job-row .tile {
+    display: none;
+  }
+}
