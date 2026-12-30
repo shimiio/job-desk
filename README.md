@@ -2,12 +2,12 @@
 
 A small self-hosted tracker for a job search: applications, next steps, notes and history in one place.
 
-> Status: front-end prototype. Data is stored in the browser (`localStorage`) and starts with fictional demo entries.
+> Status: the front end works on its own, the API is being built. For now data is stored in the browser (`localStorage`) and starts with fictional demo entries.
 
 ## Stack
 
 - **Web:** SolidJS 1.9, TypeScript, Vite, Tailwind CSS
-- **API (planned):** ASP.NET Core Minimal API, EF Core, SQLite
+- **API (in progress):** ASP.NET Core 10 Minimal API, EF Core, SQLite
 
 ## Development
 
@@ -19,6 +19,13 @@ npm run dev
 
 `npm run build` type-checks and builds the site into `web/dist`.
 
+The API needs the .NET 10 SDK. It creates and updates its database, `api/data/job-desk.db`, on start:
+
+```sh
+cd api
+dotnet run
+```
+
 ## Layout
 
 - `web/src/lib/repository.ts` is the only place that reads or writes stored data. The API client will replace it.
@@ -28,3 +35,5 @@ npm run dev
 - `web/src/lib/backup.ts` saves and restores all data as a JSON file.
 - `web/src/lib/bookmarklet.ts` builds the browser button that fills in a posting from the current page.
 - `web/src/lib/store.ts` holds application state and the rules for status changes and history.
+- `api/Models` describes an application and its history, matching `web/src/lib/types.ts`.
+- `api/Storage` holds the database context and migrations.
