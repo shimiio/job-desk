@@ -14,6 +14,7 @@ public static class ApplicationEndpoints
         applications.MapGet("/", List);
         applications.MapPut("/{id}", Save);
         applications.MapPut("/", ReplaceAll);
+        applications.MapDelete("/{id}", Remove);
     }
 
     private static Task<List<Application>> List(JobDeskDb db, CancellationToken cancellation) =>
@@ -29,6 +30,13 @@ public static class ApplicationEndpoints
         if (await db.Applications.AnyAsync(existing => existing.Id == id, cancellation)) db.Update(application);
         else db.Add(application);
         await db.SaveChangesAsync(cancellation);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<IResult> Remove(string id, JobDeskDb db, CancellationToken cancellation)
+    {
+        await db.Applications.Where(application => application.Id == id).ExecuteDeleteAsync(cancellation);
+
         return TypedResults.NoContent();
     }
 
