@@ -1,0 +1,14 @@
+services:
+  job-desk:
+    build: .
+    ports:
+      # Only this address can be reached. There is no login, so never use 0.0.0.0 on a public server.
+      - "${JOB_DESK_IP:-127.0.0.1}:${JOB_DESK_PORT:-3457}:8080"
+    volumes:
+      - data:/app/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:

@@ -30,6 +30,19 @@ dotnet run
 
 Run the API tests from the repository root with `dotnet test`. Stop a running API first: on Windows it locks its own files.
 
+## Running with Docker
+
+One container serves both the site and the API. The database is kept in the `data` volume.
+
+```sh
+cp .env.example .env   # set the address to listen on
+docker compose up -d --build
+```
+
+Without `.env` the site is reachable only from the machine itself, at http://127.0.0.1:3457. Job Desk has no login: keep it on a private address such as a VPN.
+
+To update: `git pull && docker compose up -d --build`. Never add `-v` to `docker compose down`, it deletes the database.
+
 ## Layout
 
 - `web/src/lib/repository.ts` is the only place that talks to the API.

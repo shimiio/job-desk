@@ -25,6 +25,20 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseStatusCodePages(); // Gives errors without a body a short JSON explanation.
+
+// The built site lies in wwwroot inside the Docker image. During development Vite serves it instead.
+var siteFiles = new StaticFileOptions
+{
+    // Other files carry a hash in their name, but index.html must be checked each time to notice an update.
+    OnPrepareResponse = file =>
+    {
+        if (file.File.Name == "index.html") file.Context.Response.Headers.CacheControl = "no-cache";
+    },
+};
+app.UseStaticFiles(siteFiles);
+
 app.MapApplications();
+app.Map("/api/{**rest}", () => Results.NotFound());
+app.MapFallbackToFile("index.html", siteFiles); // Pages such as /stats exist only in the browser.
 
 app.Run();
