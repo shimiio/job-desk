@@ -2,12 +2,12 @@
 
 A small self-hosted tracker for a job search: applications, next steps, notes and history in one place.
 
-> Status: the front end works on its own, the API is being built. For now data is stored in the browser (`localStorage`) and starts with fictional demo entries.
+> Status: applications are stored by the API. Portals and settings still live in the browser (`localStorage`). Demo entries can be loaded in Settings.
 
 ## Stack
 
 - **Web:** SolidJS 1.9, TypeScript, Vite, Tailwind CSS
-- **API (in progress):** ASP.NET Core 10 Minimal API, EF Core, SQLite
+- **API:** ASP.NET Core 10 Minimal API, EF Core, SQLite
 
 ## Development
 
@@ -16,6 +16,8 @@ cd web
 npm install
 npm run dev
 ```
+
+The site needs the API running next to it, see below. Vite passes requests to `/api` on to it.
 
 `npm run build` type-checks and builds the site into `web/dist`.
 
@@ -30,7 +32,7 @@ Run the API tests from the repository root with `dotnet test`. Stop a running AP
 
 ## Layout
 
-- `web/src/lib/repository.ts` is the only place that reads or writes stored data. The API client will replace it.
+- `web/src/lib/repository.ts` is the only place that talks to the API.
 - `web/src/lib/settings.ts` holds user settings: the board, defaults for new applications and the no-reply limit.
 - `web/src/lib/portals.ts` holds the job portals and recognizes them by posting link.
 - `web/src/lib/hotkeys.ts` lists and handles keyboard shortcuts.

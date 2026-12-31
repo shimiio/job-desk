@@ -1,4 +1,5 @@
 import { addDays, parseDateKey, today } from './dates'
+import { newId } from './id'
 import { STATUS_LABEL, type Application, type HistoryEvent, type Status } from './types'
 
 /** Company, position, sent this many days ago, answered after this many days (null: never), source */
@@ -29,14 +30,14 @@ export function demoApplications(): Application[] {
     return date.toISOString()
   }
   const event = (offset: number, type: HistoryEvent['type'], text: string, to?: Status): HistoryEvent => ({
-    id: crypto.randomUUID(),
+    id: newId(),
     at: at(offset),
     type,
     text,
     to,
   })
   const make = (data: Partial<Application> & Pick<Application, 'company' | 'position' | 'status' | 'events'>): Application => ({
-    id: crypto.randomUUID(),
+    id: newId(),
     url: '',
     salary: '',
     location: '',

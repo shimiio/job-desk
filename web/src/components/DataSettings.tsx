@@ -31,13 +31,13 @@ export function DataSettings() {
   return (
     <section>
       <h2 class="mt-8 mb-1 text-xl font-semibold">Data</h2>
-      <p class="mb-3 text-muted">Everything lives in this browser only. Save a backup now and then, clearing browser data deletes it.</p>
+      <p class="mb-3 text-muted">Applications are stored on the server, portals and settings in this browser. A backup holds all of them.</p>
       <input ref={picker} type="file" accept=".json,application/json" class="hidden" aria-label="Backup file" onChange={() => void choose()} />
       <Switch>
         <Match when={pending()}>
           {(action) => (
             <>
-              <p class="mb-3 font-medium">{action().label} This replaces the {state.items.length} applications stored here and cannot be undone.</p>
+              <p class="mb-3 font-medium">{action().label} This replaces the {state.items.length} applications stored now and cannot be undone.</p>
               <div class="flex flex-wrap gap-3">
                 <button type="button" class="btn btn-danger" onClick={() => { void action().run(); setPending(undefined) }}>{action().danger}</button>
                 <button type="button" class="btn" onClick={() => setPending(undefined)}>Cancel</button>

@@ -1,6 +1,7 @@
 import { createSignal } from 'solid-js'
 import { createStore, produce, reconcile, unwrap } from 'solid-js/store'
 import { today } from './dates'
+import { newId } from './id'
 import { repository } from './repository'
 import { STATUS_LABEL, type Application, type Draft, type HistoryEvent, type Status } from './types'
 
@@ -13,29 +14,51 @@ export async function load() {
   try {
     setState({ items: await repository.list(), ready: true })
   } catch {
-    setError('Could not load your applications. Reload the page to try again.')
+    setError('Could not load your applications. Check that the server is running and reload the page.')
   }
 }
 
 export const find = (id: string) => state.items.find((item) => item.id === id)
 
 const makeEvent = (type: HistoryEvent['type'], text: string, to?: Status): HistoryEvent => ({
-  id: crypto.randomUUID(),
+  id: newId(),
   at: new Date().toISOString(),
   type,
   text,
   to,
 })
 
-async function persist(id: string) {
-  const item = find(id)
-  if (!item) return
-  try {
-    await repository.save(structuredClone(unwrap(item)))
-    setError('')
-  } catch {
-    setError('Your last change was not saved. Browser storage may be full or blocked.')
-  }
+let queue: Promise<unknown> = Promise.resolve()
+
+/** Requests go out one by one: otherwise an older change could arrive last and win. */
+function inOrder(task: () => Promise<void>): Promise<void> {
+  const result = queue.then(task)
+  queue = result.catch(() => {})
+  return result
+}
+
+/** Applications the server does not have in their latest form. */
+const unsaved = new Set<string>()
+
+/** Saves the application, together with any that could not be saved before. */
+function persist(id: string) {
+  unsaved.add(id)
+  return inOrder(async () => {
+    const failed: string[] = []
+    for (const next of [...unsaved]) {
+      // Taken off first: a change made while this request runs must stay marked.
+      unsaved.delete(next)
+      const item = find(next)
+      if (!item) continue
+      try {
+        await repository.save(structuredClone(unwrap(item)))
+      } catch {
+        failed.push(next)
+      }
+    }
+    failed.forEach((next) => unsaved.add(next))
+    setError(failed.length ? 'Not saved: the server did not accept the change. Keep this page open, it will be sent again with your next change.' : '')
+  })
 }
 
 function change(id: string, recipe: (item: Application) => void) {
@@ -52,7 +75,7 @@ function applyStatus(item: Application, status: Status) {
 }
 
 export function create(draft: Draft): string {
-  const id = crypto.randomUUID()
+  const id = newId()
   const event = makeEvent('created', 'Added to Job Desk')
   // A saved posting has not been sent yet, whatever date the form suggested.
   const appliedOn = draft.status === 'saved' ? '' : draft.appliedOn
@@ -114,7 +137,7 @@ export const completeNextStep = (id: string) =>
 
 export async function remove(id: string) {
   try {
-    await repository.remove(id)
+    await inOrder(() => repository.remove(id))
     setState('items', (items) => items.filter((item) => item.id !== id))
   } catch {
     setError('Could not delete this application.')
@@ -123,9 +146,10 @@ export async function remove(id: string) {
 
 export async function replaceAll(items: Application[]) {
   try {
-    await repository.replaceAll(items)
+    await inOrder(() => repository.replaceAll(items))
+    unsaved.clear()
     setState('items', items)
   } catch {
-    setError('Could not replace your data.')
+    setError('Could not replace your data. Nothing was changed.')
   }
 }

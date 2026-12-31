@@ -3,6 +3,7 @@ import Pencil from 'lucide-solid/icons/pencil'
 import Plus from 'lucide-solid/icons/plus'
 import { createSignal, For, onMount, Show } from 'solid-js'
 import { Monogram } from '../components/Icon'
+import { newId } from '../lib/id'
 import { formatRelative } from '../lib/dates'
 import { portals, removePortal, savePortal, sourceFromUrl, type Portal } from '../lib/portals'
 import { state } from '../lib/store'
@@ -20,7 +21,7 @@ export function PortalsPage() {
     <>
       <div class="flex items-center justify-between gap-3 px-1">
         <h1 class="text-2xl font-semibold">Where to look</h1>
-        <button type="button" class="btn" onClick={() => setEditing({ id: crypto.randomUUID(), name: '', url: '' })}>
+        <button type="button" class="btn" onClick={() => setEditing({ id: newId(), name: '', url: '' })}>
           <Plus size={18} aria-hidden="true" /> Add portal
         </button>
       </div>

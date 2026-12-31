@@ -1,9 +1,10 @@
 import { unwrap } from 'solid-js/store'
 import { today } from './dates'
+import { newId } from './id'
 import { portals, replacePortals, type Portal } from './portals'
 import { changeSettings, cleanSettings, settings } from './settings'
 import { replaceAll, state } from './store'
-import { LANGUAGES, REQUIREMENTS, STATUSES, WORK_FORMATS, type Application } from './types'
+import { LANGUAGES, REQUIREMENTS, STATUS_LABEL, STATUSES, WORK_FORMATS, type Application } from './types'
 
 interface Backup {
   app: 'job-desk'
@@ -45,19 +46,24 @@ function readApplication(value: unknown): Application {
     if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`${value.company} has a date that is not YYYY-MM-DD.`)
   }
   const createdAt = typeof value.createdAt === 'string' && !Number.isNaN(Date.parse(value.createdAt)) ? value.createdAt : new Date().toISOString()
-  const events = (Array.isArray(value.events) ? value.events : []).filter(
+  const events = ((Array.isArray(value.events) ? value.events : []).filter(
     (event) => isObject(event) && typeof event.text === 'string' && typeof event.at === 'string' && !Number.isNaN(Date.parse(event.at)),
-  ) as Application['events']
+  ) as Application['events']).map((event) =>
+    // Early backups recorded status changes only as text, such as "Saved → Applied".
+    event.type === 'status' && !event.to
+      ? { ...event, to: STATUSES.find((entry) => event.text.endsWith(`→ ${STATUS_LABEL[entry]}`)) }
+      : event,
+  )
   return {
     ...texts,
-    id: typeof value.id === 'string' && value.id ? value.id : crypto.randomUUID(),
+    id: typeof value.id === 'string' && value.id ? value.id : newId(),
     company: value.company,
     status,
     workFormat: WORK_FORMATS.find((entry) => entry === value.workFormat) ?? 'On-site',
     sentIn: LANGUAGES.find((entry) => entry === value.sentIn) ?? '',
     requires: REQUIREMENTS.find((entry) => entry === value.requires) ?? '',
     createdAt,
-    events: events.length ? events : [{ id: crypto.randomUUID(), at: createdAt, type: 'created', text: 'Added to Job Desk' }],
+    events: events.length ? events : [{ id: newId(), at: createdAt, type: 'created', text: 'Added to Job Desk' }],
   }
 }
 

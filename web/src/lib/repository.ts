@@ -1,7 +1,6 @@
-import { demoApplications } from './demo'
-import { STATUS_LABEL, STATUSES, type Application } from './types'
+import type { Application } from './types'
 
-/** Storage boundary. Async on purpose: an HTTP client can replace the browser version as is. */
+/** The only place that talks to the API (api/Endpoints/ApplicationEndpoints.cs). */
 export interface Repository {
   list(): Promise<Application[]>
   save(application: Application): Promise<void>
@@ -9,52 +8,46 @@ export interface Repository {
   replaceAll(applications: Application[]): Promise<void>
 }
 
-const KEY = 'job-desk:v1'
+const ADDRESS = '/api/applications'
 
-/** Early entries had no languages and recorded status changes only as text, such as "Saved → Applied". */
-function upgrade(item: Application): Application {
-  const events = item.events.map((event) =>
-    event.type === 'status' && !event.to
-      ? { ...event, to: STATUSES.find((status) => event.text.endsWith(`→ ${STATUS_LABEL[status]}`)) }
-      : event,
-  )
-  return { ...item, sentIn: item.sentIn ?? '', requires: item.requires ?? '', events }
+/** Forms use an empty string for "not set", the API uses null. */
+const OPTIONAL = ['sentIn', 'requires', 'appliedOn', 'nextStepOn', 'nextStepTime'] as const
+
+const toApi = (item: Application) => ({
+  ...item,
+  ...Object.fromEntries(OPTIONAL.map((key) => [key, item[key] || null])),
+})
+
+const fromApi = (item: Application): Application => ({
+  ...item,
+  ...Object.fromEntries(OPTIONAL.map((key) => [key, item[key] ?? ''])),
+  events: item.events.map((event) => ({ ...event, to: event.to ?? undefined })),
+})
+
+/** Sends a request and throws unless it succeeded: fetch itself only fails when there is no answer at all. */
+async function send(method: string, address: string, body?: unknown): Promise<Response> {
+  const response = await fetch(address, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  if (!response.ok) throw new Error(`${method} ${address} failed with status ${response.status}`)
+  return response
 }
-
-function read(): Application[] {
-  const raw = localStorage.getItem(KEY)
-  if (raw !== null) {
-    try {
-      const parsed: unknown = JSON.parse(raw)
-      if (Array.isArray(parsed)) return (parsed as Application[]).map(upgrade)
-    } catch {
-      // Handled below together with unexpected shapes.
-    }
-    // Keep unreadable data recoverable instead of overwriting it.
-    localStorage.setItem(`${KEY}:unreadable`, raw)
-  }
-  const demo = demoApplications()
-  write(demo)
-  return demo.map(upgrade)
-}
-
-const write = (items: Application[]) => localStorage.setItem(KEY, JSON.stringify(items))
 
 export const repository: Repository = {
   async list() {
-    return read()
+    const response = await send('GET', ADDRESS)
+    const items: Application[] = await response.json()
+    return items.map(fromApi)
   },
   async save(application) {
-    const items = read()
-    const index = items.findIndex((item) => item.id === application.id)
-    if (index === -1) items.push(application)
-    else items[index] = application
-    write(items)
+    await send('PUT', `${ADDRESS}/${encodeURIComponent(application.id)}`, toApi(application))
   },
   async remove(id) {
-    write(read().filter((item) => item.id !== id))
+    await send('DELETE', `${ADDRESS}/${encodeURIComponent(id)}`)
   },
   async replaceAll(applications) {
-    write(applications)
+    await send('PUT', ADDRESS, applications.map(toApi))
   },
 }
