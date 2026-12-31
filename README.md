@@ -26,6 +26,8 @@ cd api
 dotnet run
 ```
 
+Run the API tests from the repository root with `dotnet test`. Stop a running API first: on Windows it locks its own files.
+
 ## Layout
 
 - `web/src/lib/repository.ts` is the only place that reads or writes stored data. The API client will replace it.
@@ -39,3 +41,4 @@ dotnet run
 - `api/Storage` holds the database context and migrations.
 - `api/Endpoints` holds the HTTP API; `api/requests.http` has requests to try it.
 - `api/Json` keeps the JSON in the formats the web client uses.
+- `api.tests` calls the API over HTTP, each test with a new temporary database.
